@@ -144,6 +144,19 @@ class NativeAuthenticator(Authenticator):
         ),
     )
 
+    signup_code_enabled = Bool(
+        config=True,
+        default_value=False,
+        help=(
+            "Allows users to self-authorize using a signup code provided by administrators"
+        )
+    )
+
+    signup_code = Unicode(
+        config=True,
+        help="Users can self-authorize if submitting this code when signing up"
+    ).tag(default=None)
+
     ask_email_on_signup = Bool(False, config=True, help="Asks for email on signup")
 
     import_from_firstuse = Bool(

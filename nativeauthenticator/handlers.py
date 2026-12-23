@@ -59,6 +59,7 @@ class SignUpHandler(LocalBase):
             two_factor_auth=self.authenticator.allow_2fa,
             recaptcha_key=self.authenticator.recaptcha_key,
             tos=self.authenticator.tos,
+            signup_code_enabled=self.authenticator.signup_code_enabled,
         )
         self.finish(html)
 
