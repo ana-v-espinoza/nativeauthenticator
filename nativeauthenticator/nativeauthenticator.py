@@ -191,6 +191,12 @@ class NativeAuthenticator(Authenticator):
 
         self.setup_self_approval()
 
+        if self.signup_code_enabled and not self.signup_code:
+            self.log.error("signup_code_enabled is True, but no signup_code has a value of None")
+            raise ValueError(
+                "signup_code_enabled is True, but no signup_code has a value of None"
+            )
+
     def setup_self_approval(self):
         if self.allow_self_approval_for:
             if self.open_signup:
