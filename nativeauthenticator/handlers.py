@@ -70,6 +70,7 @@ class SignUpHandler(LocalBase):
         username_already_taken,
         confirmation_matches,
         user_is_admin,
+        signup_code_passed,
     ):
         """Helper function to discern exactly what message and alert level are
         appropriate to display as a response. Called from post() below."""
@@ -90,6 +91,14 @@ class SignUpHandler(LocalBase):
         elif not confirmation_matches:
             alert = "alert-danger"
             message = "Your password did not match the confirmation. Please try again."
+        # Error if the submitted_signup_code did not match what's been configured
+        elif not signup_code_passed:
+            alert = "alert-danger"
+            message = (
+                "Your submitted Sign-Up Code was incorrect! "
+                "Try again, or contact the JupyterHub administrator "
+                "to confirm the Sign-Up Code."
+            )
         # Error if user creation was not successful.
         elif not user:
             alert = "alert-danger"
@@ -165,6 +174,16 @@ class SignUpHandler(LocalBase):
                 else:
                     self.authenticator.log.error("Failed reCaptcha")
 
+        if not self.authenticator.signup_code_enabled:
+            # If this option is not enabled, we assume that it passes
+            signup_code_passed = True
+        else:
+            # If this option _is_ enabled, we ensure that it matches the configured signup_code
+            submitted_signup_code = self.get_body_argument(
+                "signup_code", strip=True
+            )
+            signup_code_passed = self.authenticator.signup_code == submitted_signup_code
+
         # initialize user_info
         user_info = {
             "username": self.get_body_argument("username", strip=False),
@@ -185,7 +204,7 @@ class SignUpHandler(LocalBase):
 
         # if everything seems ok, create a user
         user = None
-        if assume_user_is_human and not username_already_taken and confirmation_matches:
+        if assume_user_is_human and not username_already_taken and confirmation_matches and signup_code_passed:
             user = self.authenticator.create_user(**user_info)
 
         # Call helper function from above for precise alert-level and message.
@@ -195,6 +214,7 @@ class SignUpHandler(LocalBase):
             username_already_taken,
             confirmation_matches,
             user_is_admin,
+            signup_code_passed,
         )
 
         otp_secret, user_2fa = "", ""
@@ -212,6 +232,7 @@ class SignUpHandler(LocalBase):
             two_factor_auth_value=otp_secret,
             recaptcha_key=self.authenticator.recaptcha_key,
             tos=self.authenticator.tos,
+            signup_code_enabled=self.authenticator.signup_code_enabled,
         )
         self.finish(html)
 
